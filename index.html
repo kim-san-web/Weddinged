@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Pro v16 - Ultimate Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Moul&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #e11d48; --primary-dark: #9f1239; }
+        body { font-family: 'Kantumruy Pro', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        .khmer-moul { font-family: 'Moul', serif; }
+        .primary-gradient { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); }
+        .tab-active { border-bottom: 3px solid var(--primary); color: var(--primary); font-weight: 700; }
+        .glass-nav { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        
+        @media print { 
+            .no-print { display: none !important; } 
+            .print-only { display: block !important; }
+            body { background: white; padding: 0; margin: 0; }
+            .invite-card { box-shadow: none !important; border: 10px double #fb7185 !important; margin: 0 auto; width: 100% !important; }
+        }
+
+        .invite-card {
+            background: #fff;
+            border: 15px double #fecdd3;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .custom-select { 
+            appearance: none; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E"); 
+            background-repeat: no-repeat; 
+            background-position: right 1rem center; 
+            background-size: 1rem; 
+        }
+
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(20px); }
+    </style>
+</head>
+<body class="antialiased pb-10">
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-white z-[100] flex flex-col items-center justify-center">
+        <div class="w-12 h-12 border-4 border-rose-100 border-t-rose-600 rounded-full animate-spin"></div>
+        <p class="mt-4 font-bold text-rose-600 animate-pulse tracking-widest">WEDDING PRO V16</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav text-white p-4 sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center text-xl shadow-lg">💍</div>
+                <div>
+                    <h1 id="navTitle" class="text-sm font-bold leading-tight">...</h1>
+                    <p id="navDate" class="text-[10px] opacity-60 font-medium">-- / -- / ----</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="sendTelegramSummary()" class="bg-sky-500/20 hover:bg-sky-500 text-sky-400 hover:text-white px-4 py-2 rounded-xl text-[10px] font-bold transition border border-sky-500/30">
+                    SEND REPORT
+                </button>
+                <button onclick="switchTab('settings')" class="bg-white/10 hover:bg-white/20 p-2 rounded-xl transition">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tab Bar -->
+    <div class="bg-white border-b no-print sticky top-[72px] z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex overflow-x-auto px-4 scrollbar-hide">
+            <button onclick="switchTab('data')" id="tab-data" class="px-6 py-4 text-xs tab-active whitespace-nowrap transition-all uppercase tracking-wider">កត់ត្រាភ្ញៀវ</button>
+            <button onclick="switchTab('stats')" id="tab-stats" class="px-6 py-4 text-xs text-slate-400 whitespace-nowrap transition-all uppercase tracking-wider">ស្ថិតិសរុប</button>
+            <button onclick="switchTab('invite')" id="tab-invite" class="px-6 py-4 text-xs text-slate-400 whitespace-nowrap transition-all uppercase tracking-wider">ធៀបឌីជីថល</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8">
+
+        <!-- VIEW: DATA ENTRY -->
+        <div id="view-data" class="space-y-6">
+            <!-- Hero Stats -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 no-print">
+                <div class="lg:col-span-2 primary-gradient rounded-[2.5rem] p-8 text-white shadow-xl flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+                    <div class="flex-1 space-y-4 z-10">
+                        <h2 class="text-3xl font-black khmer-moul">សរុបចំណងដៃ</h2>
+                        <div class="flex flex-wrap gap-4">
+                            <div class="bg-white/10 backdrop-blur-md px-6 py-3 rounded-3xl border border-white/20">
+                                <p class="text-[10px] font-bold opacity-60 uppercase">USD</p>
+                                <p id="heroUSD" class="text-2xl font-black">$0.00</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-md px-6 py-3 rounded-3xl border border-white/20">
+                                <p class="text-[10px] font-bold opacity-60 uppercase">KHR</p>
+                                <p id="heroKHR" class="text-2xl font-black">0៛</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="qrBox" class="bg-white p-3 rounded-[2rem] shadow-2xl w-40 h-40 flex items-center justify-center shrink-0 z-10 border-4 border-rose-50">
+                        <p class="text-[9px] text-slate-300 font-bold text-center italic">មិនមាន QR</p>
+                    </div>
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
+                </div>
+                <div class="bg-white rounded-[2.5rem] p-8 border shadow-sm flex flex-col justify-center items-center text-center">
+                    <div class="w-16 h-16 bg-rose-50 text-rose-500 rounded-3xl flex items-center justify-center text-3xl mb-4">👥</div>
+                    <h3 class="text-5xl font-black text-slate-800" id="heroCount">0</h3>
+                    <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-2">ភ្ញៀវសរុប</p>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="bg-white rounded-[2.5rem] shadow-sm border p-8 no-print">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">ឈ្មោះភ្ញៀវ</label>
+                        <input type="text" id="inName" placeholder="ឈ្មោះភ្ញៀវ..." class="w-full bg-slate-50 p-4 rounded-2xl border-2 border-transparent focus:border-rose-500 outline-none transition-all">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">ទឹកប្រាក់</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="inAmount" placeholder="0.00" class="flex-1 bg-slate-50 p-4 rounded-2xl border-2 border-transparent focus:border-rose-500 outline-none">
+                            <select id="inCurrency" class="bg-slate-100 px-4 rounded-2xl font-bold text-xs outline-none">
+                                <option>USD</option>
+                                <option>KHR</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">រាជធានី-ខេត្ត</label>
+                        <select id="inProvince" onchange="updateDistricts()" class="w-full bg-slate-50 p-4 rounded-2xl border-2 border-transparent outline-none custom-select"></select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">ក្រុង-ស្រុក-ខណ្ឌ</label>
+                        <select id="inDistrict" class="w-full bg-slate-50 p-4 rounded-2xl border-2 border-transparent outline-none custom-select"></select>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row justify-between items-center mt-8 gap-4">
+                    <div class="flex items-center gap-6">
+                        <div class="flex items-center gap-2">
+                            <input type="radio" name="side" id="sideGroom" value="Groom" checked class="accent-rose-500">
+                            <label for="sideGroom" class="text-xs font-bold">ខាងកូនកំលោះ</label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="radio" name="side" id="sideBride" value="Bride" class="accent-rose-500">
+                            <label for="sideBride" class="text-xs font-bold">ខាងកូនក្រមុំ</label>
+                        </div>
+                    </div>
+                    <button onclick="saveGuest()" id="saveBtn" class="primary-gradient text-white font-bold py-4 px-12 rounded-2xl shadow-xl shadow-rose-500/20 hover:scale-[1.02] active:scale-95 transition-all w-full md:w-auto uppercase text-xs tracking-widest">
+                        Save Record
+                    </button>
+                </div>
+            </div>
+
+            <!-- List Table -->
+            <div class="bg-white rounded-[2.5rem] shadow-sm border overflow-hidden">
+                <div class="p-6 border-b flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="relative w-full max-w-md">
+                        <input type="text" id="searchBox" onkeyup="renderTable()" placeholder="ស្វែងរកតាមឈ្មោះ..." class="w-full pl-12 pr-6 py-3 bg-slate-50 rounded-2xl outline-none focus:ring-2 ring-rose-100 transition-all">
+                        <span class="absolute left-4 top-3.5 opacity-30">🔍</span>
+                    </div>
+                    <button onclick="exportCSV()" class="bg-emerald-50 text-emerald-600 px-6 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-emerald-100 transition-colors">Export CSV</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] text-slate-400 font-black uppercase tracking-wider">
+                            <tr>
+                                <th class="p-6">ឈ្មោះភ្ញៀវ</th>
+                                <th class="p-6">ទឹកប្រាក់</th>
+                                <th class="p-6">ទីតាំង</th>
+                                <th class="p-6">ផ្នែក</th>
+                                <th class="p-6 text-right">សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guestList" class="divide-y text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: STATS -->
+        <div id="view-stats" class="hidden space-y-6 animate-fadeIn">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Province Stats -->
+                <div class="bg-white p-8 rounded-[2.5rem] border shadow-sm">
+                    <h3 class="font-bold mb-6 flex items-center gap-2">📍 ស្ថិតិតាមរាជធានី-ខេត្ត</h3>
+                    <div id="provinceStats" class="space-y-3 max-h-[500px] overflow-y-auto pr-2 scrollbar-hide"></div>
+                </div>
+                <!-- Summary Stats -->
+                <div class="space-y-6">
+                    <div class="bg-white p-8 rounded-[2.5rem] border shadow-sm">
+                        <h3 class="font-bold mb-6">📊 បែងចែកតាមផ្នែក</h3>
+                        <div id="sideStats" class="space-y-6"></div>
+                    </div>
+                    <div class="bg-white p-8 rounded-[2.5rem] border shadow-sm">
+                        <h3 class="font-bold mb-6">💰 រូបិយប័ណ្ណ</h3>
+                        <div id="currencyStats" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: INVITE -->
+        <div id="view-invite" class="hidden max-w-2xl mx-auto space-y-8 animate-fadeIn">
+            <div class="bg-white p-8 rounded-[2.5rem] border no-print shadow-sm">
+                <label class="text-[10px] font-bold text-slate-400 uppercase ml-2 mb-2 block">ជ្រើសរើសឈ្មោះភ្ញៀវ</label>
+                <select id="inviteSelect" onchange="updateInviteCard()" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none custom-select mb-4"></select>
+                <button onclick="window.print()" class="w-full primary-gradient text-white font-bold py-4 rounded-2xl shadow-lg transition-transform active:scale-95">🖨️ បោះពុម្ពធៀបការ</button>
+            </div>
+
+            <div id="inviteCard" class="invite-card p-12 md:p-20 text-center rounded-[3rem]">
+                <div class="text-rose-500 text-6xl mb-8">💌</div>
+                <h2 class="khmer-moul text-rose-800 text-xl mb-4">សូមគោរពអញ្ជើញ</h2>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em] mb-2">ឯកឧត្តម លោកជំទាវ លោកអ្នកស្រី</p>
+                <h1 id="invName" class="text-3xl font-black text-slate-900 border-b-2 border-rose-100 pb-4 inline-block px-12 mb-8 uppercase">ឈ្មោះភ្ញៀវ</h1>
+                
+                <p class="text-sm text-slate-500 mb-10 leading-relaxed">
+                    ក្នុងកម្មវិធីមង្គលការរបស់ <br>
+                    <span id="invCouple" class="text-xl font-bold text-rose-700">...</span>
+                </p>
+
+                <div class="grid grid-cols-2 gap-4 border-y border-rose-50 py-8 mb-10">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">ថ្ងៃប្រារព្ធពិធី</p>
+                        <p id="invDate" class="text-sm font-bold text-slate-800">-- / -- / ----</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">ទីតាំង</p>
+                        <p class="text-sm font-bold text-slate-800">សាលាពិធីមង្គលការ</p>
+                    </div>
+                </div>
+
+                <div id="invQR" class="mb-10 inline-block p-4 bg-white rounded-3xl border shadow-inner">
+                    <div class="w-32 h-32 flex items-center justify-center text-slate-200 italic text-[10px]">QR Code</div>
+                </div>
+
+                <p class="khmer-moul text-[10px] text-rose-500 opacity-80 uppercase">វត្តមានរបស់លោកអ្នកគឺជាកិត្តិយសដ៏ខ្ពង់ខ្ពស់</p>
+            </div>
+        </div>
+
+        <!-- VIEW: SETTINGS -->
+        <div id="view-settings" class="hidden max-w-xl mx-auto space-y-6 animate-fadeIn">
+            <div class="bg-white p-8 rounded-[2.5rem] border shadow-sm">
+                <h3 class="font-bold mb-6 flex items-center gap-2">👰🤵 ព័ត៌មានមង្គលការ</h3>
+                <div class="space-y-4">
+                    <input type="text" id="setGroom" placeholder="ឈ្មោះកូនកំលោះ" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none">
+                    <input type="text" id="setBride" placeholder="ឈ្មោះកូនក្រមុំ" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none">
+                    <input type="date" id="setDate" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none">
+                    <input type="text" id="setQR" placeholder="Link រូបភាព QR (ABA/Pay)" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none">
+                    <button onclick="saveSettings()" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl shadow-lg mt-2">រក្សាទុក</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2.5rem] border shadow-sm">
+                <h3 class="font-bold mb-6 flex items-center gap-2">🤖 ការកំណត់ Telegram Bot</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                        <div>
+                            <p class="text-xs font-bold">Real-time Alert</p>
+                            <p class="text-[10px] text-slate-400">ផ្ញើសារភ្លាមៗពេលកត់ត្រា</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="setTGAlert">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <input type="password" id="setTGToken" placeholder="Bot Token" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none">
+                    <input type="text" id="setTGChatId" placeholder="Chat ID" class="w-full bg-slate-50 p-4 rounded-2xl border outline-none">
+                    <button onclick="saveTG()" class="w-full bg-sky-600 text-white font-bold py-4 rounded-2xl shadow-lg">Save Telegram Config</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-8 py-4 rounded-full text-xs font-bold opacity-0 transition-all duration-300 z-[100] shadow-2xl pointer-events-none"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+
+        // --- Data: Cambodia 25 Provinces ---
+        const PROVINCE_DATA = {
+            "ភ្នំពេញ": ["ខណ្ឌដូនពេញ", "ខណ្ឌចំការមន", "ខណ្ឌ៧មករា", "ខណ្ឌទួលគោក", "ខណ្ឌមានជ័យ", "ខណ្ឌដង្កោ", "ខណ្ឌសែនសុខ", "ខណ្ឌពោធិ៍សែនជ័យ", "ខណ្ឌជ្រោយចង្វារ", "ខណ្ឌព្រែកព្នៅ", "ខណ្ឌច្បារអំពៅ", "ខណ្ឌបឹងកេងកង", "ខណ្ឌកំបូល"],
+            "កណ្តាល": ["ក្រុងតាខ្មៅ", "ស្រុកកណ្តាលស្ទឹង", "ស្រុកគៀនស្វាយ", "ស្រុកខ្សាច់កណ្តាល", "ស្រុកកោះធំ", "ស្រុកលើកដែក", "ស្រុកល្វាឯម", "ស្រុកមុខកំពូល", "ស្រុកអង្គស្នួល", "ស្រុកពញាឮ", "ស្រុកស្អាង"],
+            "សៀមរាប": ["ក្រុងសៀមរាប", "ស្រុកអង្គរជុំ", "ស្រុកអង្គរធំ", "ស្រុកបន្ទាយស្រី", "ស្រុកជីក្រែង", "ស្រុកក្រឡាញ់", "ស្រុកពួក", "ស្រុកប្រាសាទបាគង", "ស្រុកសូទ្រនិគម", "ស្រុកស្រីស្នំ", "ស្រុកស្វាយលើ", "ស្រុកវ៉ារិន"],
+            "ព្រះសីហនុ": ["ក្រុងព្រះសីហនុ", "ក្រុងកោះរ៉ុង", "ស្រុកព្រៃនប់", "ស្រុកស្ទឹងហាវ", "ស្រុកកំពង់សិលា"],
+            "បាត់ដំបង": ["ក្រុងបាត់ដំបង", "ស្រុកបាណន់", "ស្រុកថ្មគោល", "ស្រុកបវេល", "ស្រុកឯកភ្នំ", "ស្រុកមោងឫស្សី", "ស្រុកណារាំង", "ស្រុកភ្នំព្រឹក", "ស្រុកសំពៅលូន", "ស្រុកសង្កែ", "ស្រុក រតនមណ្ឌល"],
+            "កំពង់ចាម": ["ក្រុងកំពង់ចាម", "ស្រុកកំពង់សៀម", "ស្រុកកងមាស", "ស្រុកកោះស៊ូទិន", "ស្រុកចំការលើ", "ស្រុកជើងព្រៃ", "ស្រុកបាធាយ", "ស្រុកស្រីសន្ធរ", "ស្រុកស្ទឹងត្រង់", "ស្រុកព្រៃឈរ"],
+            "កំពង់ឆ្នាំង": ["ក្រុងកំពង់ឆ្នាំង", "ស្រុកបរិបូណ៍", "ស្រុកជលគិរី", "ស្រុកកំពង់លែង", "ស្រុកកំពង់ត្រឡាច", "ស្រុក រលាប្អៀរ", "ស្រុកសាមគ្គីមានជ័យ", "ស្រុកទឹកផុស"],
+            "កំពង់ធំ": ["ក្រុងស្ទឹងសែន", "ស្រុកបារាយណ៍", "ស្រុកកំពង់ស្វាយ", "ស្រុកប្រាសាទសំបូរ", "ស្រុកប្រាសាទបល្ល័ង្ក", "ស្រុកសណ្តាន់", "ស្រុកសន្ទុក", "ស្រុកស្ទោង", "ស្រុកតាំងគោក"],
+            "កំពង់ស្ពឺ": ["ក្រុងច្បារមន", "ស្រុកគងពិសី", "ស្រុកភ្នំស្រួច", "ស្រុកបរសេដ្ឋ", "ស្រុកសំរោងទង", "ស្រុកថ្ពង", "ស្រុកឱរ៉ាល់"],
+            "កំពត": ["ក្រុងកំពត", "ស្រុកទឹកឈូ", "ស្រុកអង្គរជ័យ", "ស្រុកបន្ទាយមាស", "ស្រុកឈូក", "ស្រុកជុំគិរី", "ស្រុកដងទង់", "ស្រុកកំពង់ត្រាច"],
+            "កែប": ["ក្រុងកែប", "ស្រុកដំណាក់ចង្អើរ"],
+            "កោះកុង": ["ក្រុងខេមរភូមិន្ទ", "ស្រុកបុទុមសាគរ", "ស្រុកគិរីសាគរ", "ស្រុកកោះកុង", "ស្រុកមណ្ឌលសីមា", "ស្រុកស្រែអំបិល", "ស្រុកថ្មបាំង"],
+            "ក្រចេះ": ["ក្រុងក្រចេះ", "ស្រុកឆ្លូង", "ស្រុកចិត្របុរី", "ស្រុកព្រែកប្រសព្វ", "ស្រុកសំបូរ", "ស្រុកស្នួល"],
+            "មណ្ឌលគិរី": ["ក្រុងសែនមនោរម្យ", "ស្រុកកែវសីមា", "ស្រុកកោះញែក", "ស្រុកអូររាំង", "ស្រុកពេជ្រាដា"],
+            "ឧត្តរមានជ័យ": ["ក្រុងសំរោង", "ស្រុកអន្លង់វែង", "ស្រុកបន្ទាយអំពិល", "ស្រុកចុងកាល់", "ស្រុកត្រពាំងប្រាសាទ"],
+            "ព្រះវិហារ": ["ក្រុងព្រះវិហារ", "ស្រុកជ័យសែន", "ស្រុកឆែប", "ស្រុកជាំក្សាន្ត", "ស្រុកគូលែន", "ស្រុក រវៀង", "ស្រុកសង្គមថ្មី", "ស្រុកត្បែងមានជ័យ"],
+            "ពោធិ៍សាត់": ["ក្រុងពោធិ៍សាត់", "ស្រុកបាកាន", "ស្រុកកណ្តៀង", "ស្រុកក្រគរ", "ស្រុកភ្នំក្រវាញ", "ស្រុកវាលវែង", "ស្រុកតាលោសែនជ័យ"],
+            "ព្រៃវែង": ["ក្រុងព្រៃវែង", "ស្រុកបាភ្នំ", "ស្រុកកំចាយមារ", "ស្រុកកំពង់ត្របែក", "ស្រុកកញ្ជ្រៀច", "ស្រុកមេសាង", "ស្រុកពាមជរ", "ស្រុកពាមរក៏", "ស្រុកពារាំង", "ស្រុកព្រះស្តេច", "ស្រុកស្វាយអន្ទរ", "ស្រុកស៊ីធរកណ្តាល"],
+            "រតនគិរី": ["ក្រុងបានលុង", "ស្រុកអណ្តូងមាស", "ស្រុកបរកែវ", "ស្រុកកូនមុំ", "ស្រុកលំផាត់", "ស្រុកអូរជុំ", "ស្រុកអូរយ៉ាដាវ", "ស្រុកតាវែង", "ស្រុកវើនសៃ"],
+            "ស្វាយរៀង": ["ក្រុងស្វាយរៀង", "ក្រុងបាវិត", "ស្រុកចន្ទ្រា", "ស្រុកកំពង់រោទ៍", "ស្រុក រំដួល", "ស្រុក រមាសហែក", "ស្រុកស្វាយជ្រំ", "ស្រុកស្វាយទាប"],
+            "ស្ទឹងត្រែង": ["ក្រុងស្ទឹងត្រែង", "ស្រុកសេសាន", "ស្រុកសៀមបូក", "ស្រុកសៀមប៉ាង", "ស្រុកថាឡាបរិវ៉ាត់", "ស្រុកបុរីអូរស្វាយសែនជ័យ"],
+            "តាកែវ": ["ក្រុងដូនកែវ", "ស្រុកអង្គរបូរី", "ស្រុកបាទី", "ស្រុកបូរីជលសារ", "ស្រុកគិរីវង់", "ស្រុកកោះអណ្តែត", "ស្រុកព្រៃកប្បាស", "ស្រុកសំរោង", "ស្រុកត្រាំកក់", "ស្រុកទ្រាំង"],
+            "ត្បូងឃ្មុំ": ["ក្រុងសួង", "ស្រុកត្បូងឃ្មុំ", "ស្រុកអូររាំងឪ", "ស្រុកក្រូច្មារ", "ស្រុកមេមត់", "ស្រុកពញាក្រែក", "ស្រុកដំបែ"],
+            "ប៉ៃលិន": ["ក្រុងប៉ៃលិន", "ស្រុកសាលាក្រៅ"],
+            "បន្ទាយមានជ័យ": ["ក្រុងសិរីសោភ័ណ", "ក្រុងប៉ោយប៉ែត", "ស្រុកមង្គលបុរី", "ស្រុកភ្នំស្រុក", "ស្រុកព្រះនេត្រព្រះ", "ស្រុកអូរជ្រៅ", "ស្រុកថ្មពួក", "ស្រុកស្វាយចេក", "ស្រុកម៉ាឡៃ"],
+            "ផ្សេងៗ": ["ក្រៅប្រទេស", "មិនស្គាល់"]
+        };
+
+        // --- Firebase Config & Setup ---
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'wedding-v16-prod';
+        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let currentUser = null, guests = [], config = {}, tg = {};
+
+        // --- Init Auth ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await initApp();
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+        });
+
+        const startAuth = async () => {
+            if (initialToken) await signInWithCustomToken(auth, initialToken);
+            else await signInAnonymously(auth);
+        };
+        startAuth();
+
+        // --- App Logic ---
+        async function initApp() {
+            // Load Config
+            const cRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'config');
+            const tgRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'telegram');
+            
+            const [cSnap, tgSnap] = await Promise.all([getDoc(cRef), getDoc(tgRef)]);
+            
+            config = cSnap.exists() ? cSnap.data() : { groom: 'កូនកំលោះ', bride: 'កូនក្រមុំ', date: '2025-01-01', qrUrl: '' };
+            tg = tgSnap.exists() ? tgSnap.data() : { token: '', chatId: '', alert: false };
+
+            updateUIFromConfig();
+            initProvinceSelects();
+
+            // Realtime Listener
+            onSnapshot(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'guests'), (snap) => {
+                guests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderTable();
+                updateStats();
+                updateInviteSelect();
+            });
+        }
+
+        function initProvinceSelects() {
+            const pSel = document.getElementById('inProvince');
+            Object.keys(PROVINCE_DATA).forEach(p => pSel.add(new Option(p, p)));
+            updateDistricts();
+        }
+
+        window.updateDistricts = () => {
+            const p = document.getElementById('inProvince').value;
+            const dSel = document.getElementById('inDistrict');
+            dSel.innerHTML = "";
+            (PROVINCE_DATA[p] || []).forEach(d => dSel.add(new Option(d, d)));
+        };
+
+        function updateUIFromConfig() {
+            document.getElementById('navTitle').innerText = `${config.groom} ❤️ ${config.bride}`;
+            document.getElementById('navDate').innerText = config.date;
+            document.getElementById('setGroom').value = config.groom;
+            document.getElementById('setBride').value = config.bride;
+            document.getElementById('setDate').value = config.date;
+            document.getElementById('setQR').value = config.qrUrl;
+            
+            document.getElementById('setTGToken').value = tg.token;
+            document.getElementById('setTGChatId').value = tg.chatId;
+            document.getElementById('setTGAlert').checked = tg.alert;
+
+            if(config.qrUrl) {
+                document.getElementById('qrBox').innerHTML = `<img src="${config.qrUrl}" class="w-full h-full object-contain rounded-2xl">`;
+                document.getElementById('invQR').innerHTML = `<img src="${config.qrUrl}" class="w-32 h-32 object-contain rounded-xl">`;
+            }
+        }
+
+        window.saveGuest = async () => {
+            const btn = document.getElementById('saveBtn');
+            const name = document.getElementById('inName').value.trim();
+            const amount = document.getElementById('inAmount').value;
+            const curr = document.getElementById('inCurrency').value;
+            const prov = document.getElementById('inProvince').value;
+            const dist = document.getElementById('inDistrict').value;
+            const side = document.querySelector('input[name="side"]:checked').value;
+
+            if(!name || !amount) return showToast("សូមបំពេញឈ្មោះ និងទឹកប្រាក់!", true);
+
+            btn.disabled = true; btn.innerText = "Saving...";
+            
+            const data = { name, amount: parseFloat(amount), currency: curr, province: prov, district: dist, side, ts: Date.now() };
+
+            try {
+                const docId = Date.now().toString();
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'guests', docId), data);
+                
+                if(tg.alert && tg.token) {
+                    const icon = side === 'Groom' ? '🤵' : '👰';
+                    const text = `${icon} *កត់ត្រាចំណងដៃថ្មី!*\n━━━━━━━━━━━━\n👤 ឈ្មោះ: ${name}\n💰 ទឹកប្រាក់: ${parseFloat(amount).toLocaleString()}${curr==='USD'?'$':'៛'}\n📍 ទីតាំង: ${dist}, ${prov}\nផ្នែក: ${side==='Groom'?'កូនកំលោះ':'កូនក្រមុំ'}`;
+                    fetch(`https://api.telegram.org/bot${tg.token}/sendMessage`, {
+                        method: 'POST', headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({ chat_id: tg.chatId, text, parse_mode: 'Markdown' })
+                    });
+                }
+
+                showToast("កត់ត្រាបានជោគជ័យ ✨");
+                document.getElementById('inName').value = "";
+                document.getElementById('inAmount').value = "";
+                document.getElementById('inName').focus();
+            } catch(e) { showToast("Sync Error!", true); }
+            finally { btn.disabled = false; btn.innerText = "Save Record"; }
+        };
+
+        window.renderTable = () => {
+            const q = document.getElementById('searchBox').value.toLowerCase();
+            const list = document.getElementById('guestList');
+            const filtered = guests.filter(g => g.name.toLowerCase().includes(q))
+                                  .sort((a,b) => b.ts - a.ts);
+
+            list.innerHTML = filtered.map(g => `
+                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+                    <td class="p-6 font-bold text-slate-700">${g.name}</td>
+                    <td class="p-6">
+                        <span class="font-black ${g.currency==='USD'?'text-emerald-600':'text-rose-600'}">
+                            ${g.amount.toLocaleString()}${g.currency==='USD'?'$':'៛'}
+                        </span>
+                    </td>
+                    <td class="p-6">
+                        <p class="text-[10px] font-black uppercase text-slate-400">${g.province}</p>
+                        <p class="text-xs text-slate-500">${g.district}</p>
+                    </td>
+                    <td class="p-6">
+                        <span class="px-3 py-1 rounded-full text-[9px] font-black uppercase ${g.side==='Groom'?'bg-blue-50 text-blue-500':'bg-rose-50 text-rose-500'}">
+                            ${g.side==='Groom'?'កូនកំលោះ':'កូនក្រមុំ'}
+                        </span>
+                    </td>
+                    <td class="p-6 text-right">
+                        <button onclick="deleteGuest('${g.id}')" class="text-rose-300 hover:text-rose-600 transition-colors">លុប</button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        window.deleteGuest = async (id) => {
+            if(confirm("លុបទិន្នន័យនេះ?")) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'guests', id));
+                showToast("លុបបានជោគជ័យ");
+            }
+        };
+
+        function updateStats() {
+            let u=0, k=0, gU=0, gK=0, bU=0, bK=0;
+            const pMap = {};
+            
+            guests.forEach(g => {
+                if(g.currency==='USD') {
+                    u += g.amount;
+                    if(g.side==='Groom') gU += g.amount; else bU += g.amount;
+                } else {
+                    k += g.amount;
+                    if(g.side==='Groom') gK += g.amount; else bK += g.amount;
+                }
+                pMap[g.province] = (pMap[g.province] || 0) + 1;
+            });
+
+            document.getElementById('heroUSD').innerText = `$${u.toLocaleString()}`;
+            document.getElementById('heroKHR').innerText = `${k.toLocaleString()}៛`;
+            document.getElementById('heroCount').innerText = guests.length;
+
+            // Province Chart
+            const pSorted = Object.entries(pMap).sort((a,b) => b[1] - a[1]);
+            document.getElementById('provinceStats').innerHTML = pSorted.map(([p, c]) => `
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-transparent hover:border-slate-200 transition-all">
+                    <span class="text-sm font-bold text-slate-700">${p}</span>
+                    <span class="bg-white px-4 py-1 rounded-full text-[10px] font-black shadow-sm text-slate-500">${c} នាក់</span>
+                </div>
+            `).join('') || '<p class="text-center text-slate-400 py-10 italic">មិនមានទិន្នន័យ</p>';
+
+            // Side Stats
+            document.getElementById('sideStats').innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-blue-500">កូនកំលោះ</span>
+                        <span>$${gU.toLocaleString()} / ${gK.toLocaleString()}៛</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden flex">
+                        <div class="bg-blue-400 h-full" style="width: ${guests.length ? (guests.filter(x=>x.side==='Groom').length / guests.length * 100) : 0}%"></div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-rose-500">កូនក្រមុំ</span>
+                        <span>$${bU.toLocaleString()} / ${bK.toLocaleString()}៛</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden flex">
+                        <div class="bg-rose-400 h-full" style="width: ${guests.length ? (guests.filter(x=>x.side==='Bride').length / guests.length * 100) : 0}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.saveSettings = async () => {
+            config = {
+                groom: document.getElementById('setGroom').value,
+                bride: document.getElementById('setBride').value,
+                date: document.getElementById('setDate').value,
+                qrUrl: document.getElementById('setQR').value
+            };
+            await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'config'), config);
+            updateUIFromConfig();
+            showToast("រក្សាទុកជោគជ័យ ✨");
+        };
+
+        window.saveTG = async () => {
+            tg = {
+                token: document.getElementById('setTGToken').value,
+                chatId: document.getElementById('setTGChatId').value,
+                alert: document.getElementById('setTGAlert').checked
+            };
+            await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'telegram'), tg);
+            showToast("Telegram Config Saved 🤖");
+        };
+
+        window.updateInviteSelect = () => {
+            const sel = document.getElementById('inviteSelect');
+            sel.innerHTML = '<option value="">ជ្រើសរើសឈ្មោះភ្ញៀវ...</option>';
+            guests.sort((a,b) => a.name.localeCompare(b.name)).forEach(g => sel.add(new Option(g.name, g.name)));
+        };
+
+        window.updateInviteCard = () => {
+            const name = document.getElementById('inviteSelect').value;
+            document.getElementById('invName').innerText = name || "ឈ្មោះភ្ញៀវ";
+            document.getElementById('invCouple').innerText = `${config.groom} ❤️ ${config.bride}`;
+            document.getElementById('invDate').innerText = config.date;
+        };
+
+        window.switchTab = (tab) => {
+            ['data', 'stats', 'invite', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                if(btn) {
+                    btn.classList.toggle('tab-active', t === tab);
+                    btn.classList.toggle('text-slate-400', t !== tab);
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.sendTelegramSummary = async () => {
+            if(!tg.token || !tg.chatId) return showToast("សូមកំណត់ Telegram ជាមុនសិន!", true);
+            let u=0, k=0;
+            guests.forEach(g => g.currency==='USD'?u+=g.amount:k+=g.amount);
+            const text = `📊 *Wedding Summary Report*\n━━━━━━━━━━━━\n👰🤵 *${config.groom} ❤️ ${config.bride}*\n💰 USD: $${u.toLocaleString()}\n💰 KHR: ${k.toLocaleString()}៛\n👥 ភ្ញៀវសរុប: ${guests.length} នាក់\n📅 ថ្ងៃទី: ${config.date}`;
+            
+            fetch(`https://api.telegram.org/bot${tg.token}/sendMessage`, {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ chat_id: tg.chatId, text, parse_mode: 'Markdown' })
+            }).then(() => showToast("របាយការណ៍ត្រូវបានផ្ញើ!")).catch(() => showToast("Telegram Error", true));
+        };
+
+        window.exportCSV = () => {
+            let csv = "\uFEFFName,Amount,Currency,Province,District,Side,Date\n";
+            guests.forEach(g => csv += `"${g.name}",${g.amount},${g.currency},"${g.province}","${g.district}","${g.side}","${new Date(g.ts).toLocaleDateString()}"\n`);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Wedding_Pro_V16_Report.csv`;
+            link.click();
+        };
+
+        function showToast(msg, isErr=false) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.style.background = isErr ? '#e11d48' : '#0f172a';
+            t.classList.replace('opacity-0', 'opacity-100');
+            setTimeout(() => t.classList.replace('opacity-100', 'opacity-0'), 2500);
+        }
+    </script>
+</body>
+</html>
